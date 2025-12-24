@@ -127,6 +127,55 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background-ima
   .hero-section{padding:34px 14px}
 }
 
+/* Feedback (WhatsApp-like) styles */
+.feedback-header{margin-bottom:18px;padding:12px 0}
+.feedback-header h1{font-family:var(--heading-font);font-size:1.6rem;color:var(--gold);margin:0}
+.feedback-header .sub{color:var(--muted);margin-top:6px}
+
+.feedback-wrap{max-width:760px;margin:8px auto}
+.feedback-container{display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;align-items:flex-start;gap:12px}
+.msg .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--accent),var(--accent-dark));color:#fff;font-weight:700}
+.msg .bubble{max-width:78%;}
+.msg-incoming .bubble{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);padding:10px 12px;border-radius:12px}
+.bubble-text{color:var(--muted);font-size:0.98rem;margin-bottom:8px}
+.bubble-media img{max-width:320px;border-radius:8px;display:block;border:1px solid rgba(255,255,255,0.04)}
+.meta{display:flex;justify-content:flex-end;color:rgba(212,175,55,0.9);font-size:0.85rem;margin-top:8px}
+
+@media(max-width:600px){
+  .bubble-media img{max-width:88vw}
+  .msg .bubble{max-width:82%}
+}
+
+/* WhatsApp frame and header styles */
+.whatsapp-frame{border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,0.25);background:linear-gradient(180deg,#e9f5ef 0%, #f6fbf8 100%)}
+.whatsapp-header{display:flex;align-items:center;justify-content:space-between;background:#075E54;color:#fff;padding:10px 12px}
+.wh-left{display:flex;align-items:center;gap:10px}
+.wa-back{font-size:20px;opacity:0.95}
+.wa-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#075e54;border:2px solid rgba(255,255,255,0.08);font-weight:700}
+.wa-info{line-height:1}
+.wa-name{font-weight:700}
+.wa-status{font-size:0.85rem;opacity:0.9}
+.wh-right{display:flex;align-items:center;gap:10px}
+.wa-action{opacity:0.95}
+
+/* Chat area mimic WhatsApp background */
+.chat-area{background-image:linear-gradient(45deg, rgba(7,94,84,0.02) 25%, transparent 25%, transparent 75%, rgba(7,94,84,0.02) 75%, rgba(7,94,84,0.02)), linear-gradient(45deg, rgba(7,94,84,0.02) 25%, transparent 25%, transparent 75%, rgba(7,94,84,0.02) 75%, rgba(7,94,84,0.02));background-size:28px 28px;background-position:0 0,14px 14px;padding:14px 12px;min-height:280px}
+
+/* Outgoing bubble style (right-aligned) */
+.msg-outgoing{flex-direction:row-reverse}
+.msg-outgoing .bubble{background:linear-gradient(180deg,#DCF8C6,#CFF3B2);border-radius:12px;padding:10px 12px;border:1px solid rgba(0,0,0,0.06);color:#052000}
+.msg-outgoing .avatar{opacity:0}
+
+.msg-incoming .bubble{background:#fff;border-radius:12px}
+.msg-incoming .bubble .bubble-text{color:#111}
+
+/* Tweak bubble shapes to resemble WhatsApp rounded corners */
+.msg-incoming .bubble{border-top-left-radius:4px;border-top-right-radius:12px;border-bottom-right-radius:12px;border-bottom-left-radius:12px}
+.msg-outgoing .bubble{border-top-right-radius:4px;border-top-left-radius:12px;border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+
+
+
     margin-left:211px;
     background-color:#d32f2f;
   }

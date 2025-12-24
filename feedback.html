@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Customer Feedback — WhatsApp Style</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container" style="padding:28px 20px">
+    <header class="feedback-header" role="banner" aria-label="Feedback header">
+      <h1 id="customerName">Customer Name</h1>
+      <p class="sub">WhatsApp-style feedback preview</p>
+    </header>
+    <!-- Controls to create fake feedback -->
+    <section class="controls" aria-label="Create fake feedback">
+      <div style="max-width:760px;margin:0 auto 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start">
+        <div>
+          <label for="inputName" style="display:block;margin-bottom:6px;color:var(--muted)">Customer name</label>
+          <input id="inputName" class="form-input" placeholder="Jane Doe">
+        </div>
+        <div>
+          <label for="inputTime" style="display:block;margin-bottom:6px;color:var(--muted)">Time</label>
+          <input id="inputTime" class="form-input" placeholder="10:05 AM">
+        </div>
+        <div style="grid-column:1/-1">
+          <label for="inputMsg" style="display:block;margin-bottom:6px;color:var(--muted)">Message</label>
+          <textarea id="inputMsg" class="form-input" rows="3" placeholder="Loved the course! Highly recommended."></textarea>
+        </div>
+        <div style="grid-column:1/-1">
+          <label for="inputImg" style="display:block;margin-bottom:6px;color:var(--muted)">Screenshot image URL (optional)</label>
+          <input id="inputImg" class="form-input" placeholder="https://.../screenshot.jpg">
+        </div>
+        <div style="grid-column:1/-1;display:flex;gap:8px">
+          <button id="btnGenerate" class="cta-button" type="button">Generate Feedback</button>
+          <button id="btnClear" class="cta-button" type="button" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)">Clear All</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WhatsApp-style frame -->
+    <div class="whatsapp-frame" style="max-width:760px;margin:18px auto 0">
+      <div class="whatsapp-header" role="banner" aria-label="WhatsApp header">
+        <div class="wh-left">
+          <div class="wa-back" title="Back">←</div>
+          <div class="wa-avatar" id="waAvatar">CG</div>
+          <div class="wa-info">
+            <div class="wa-name" id="waName">Customer</div>
+            <div class="wa-status" id="waStatus">online</div>
+          </div>
+        </div>
+        <div class="wh-right">
+          <div class="wa-action" title="Options">⋮</div>
+        </div>
+      </div>
+
+      <section class="feedback-wrap chat-area" aria-live="polite">
+          <div class="feedback-container" id="feedbackContainer">
+          <!-- generated messages will appear here -->
+        </div>
+      </section>
+    </div>
+    
+
+    <p style="margin-top:18px;color:var(--muted);font-size:.95rem">Tip: open this page with query params: <code>?name=Jane&time=10:05%20AM&msg=Loved%20the%20course&img=https://example.com/img.jpg</code></p>
+  </main>
+
+  <script>
+    // Helper: create message node
+    function createMessage({name, time, msg, img}){
+      const article = document.createElement('article');
+      article.className = 'msg msg-incoming';
+      article.setAttribute('aria-label', 'Customer message');
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = (name||'').split(' ').map(s=>s[0]||'').slice(0,2).join('').toUpperCase() || 'CU';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      const text = document.createElement('div');
+      text.className = 'bubble-text';
+      text.textContent = msg || '';
+
+      bubble.appendChild(text);
+
+      if(img){
+        const wrap = document.createElement('div');
+        wrap.className = 'bubble-media';
+        const im = document.createElement('img');
+        im.src = img;
+        im.alt = 'Customer screenshot';
+        wrap.appendChild(im);
+        bubble.appendChild(wrap);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const t = document.createElement('time');
+      t.textContent = time || new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      meta.appendChild(t);
+      bubble.appendChild(meta);
+
+      article.appendChild(avatar);
+      article.appendChild(bubble);
+
+      return article;
+    }
+
+    // Bind UI
+    (function(){
+      const nameInput = document.getElementById('inputName');
+      const timeInput = document.getElementById('inputTime');
+      const msgInput = document.getElementById('inputMsg');
+      const imgInput = document.getElementById('inputImg');
+      const btn = document.getElementById('btnGenerate');
+      const btnClear = document.getElementById('btnClear');
+      const container = document.getElementById('feedbackContainer');
+      const headerName = document.getElementById('customerName');
+
+      // Optionally populate from URL params
+      const qs = new URLSearchParams(location.search);
+      if(qs.get('name')) nameInput.value = qs.get('name');
+      if(qs.get('time')) timeInput.value = qs.get('time');
+      if(qs.get('msg')) msgInput.value = qs.get('msg');
+      if(qs.get('img')) imgInput.value = qs.get('img');
+
+      function addMessage(){
+        const name = nameInput.value || 'Customer';
+        const time = timeInput.value || new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+        const msg = msgInput.value || '';
+        const img = imgInput.value || '';
+
+        headerName.textContent = name;
+
+        const node = createMessage({name,time,msg,img});
+        container.appendChild(node);
+        // scroll into view
+        node.scrollIntoView({behavior:'smooth',block:'end'});
+        // keep inputs if user wants multiple similar messages
+        msgInput.focus();
+      }
+
+      btn.addEventListener('click', addMessage);
+
+      // add on Enter in message textarea (Ctrl+Enter to new line)
+      msgInput.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' && !e.shiftKey){
+          e.preventDefault();
+          addMessage();
+        }
+      });
+
+      btnClear.addEventListener('click', function(){
+        container.innerHTML = '';
+      });
+
+      // If URL had values and we want to auto-generate one sample
+      if((qs.get('name')||qs.get('msg')||qs.get('img')) && !qs.get('noauto')){
+        addMessage();
+      }
+    })();
+  </script>
+</body>
+</html>
